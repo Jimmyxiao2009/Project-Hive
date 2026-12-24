@@ -157,8 +157,8 @@ public partial class MainWindow : Window
             if (approvals.ValueKind == JsonValueKind.Array)
                 foreach (var approval in approvals.EnumerateArray())
                 {
-                    AddItem(approval.GetProperty("toolName").GetString() ?? "审批", approval.GetProperty("status").GetString() ?? "", approval.GetProperty("argumentsJson").GetString());
-                    var decide = new Button { Content = "批准或拒绝", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8) };
+                    AddItem(approval.GetProperty("toolName").GetString() ?? "审批", approval.GetProperty("status").GetString() ?? "", approval.GetProperty("argumentsJson").GetString() ?? "");
+                    var decide = new Button { Content = "批准或拒绝", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8) };
                     decide.Click += async (_, _) =>
                     {
                         var choice = await PromptWindow.AskAsync(this, "工具审批", "输入“批准”或“拒绝”");
@@ -188,7 +188,7 @@ public partial class MainWindow : Window
         border.Child = panel; ManagementContent.Children.Add(border);
         if (_page == "nodes" && !string.IsNullOrEmpty(title))
         {
-            var run = new Button { Content = "执行命令", HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) };
+            var run = new Button { Content = "执行命令", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) };
             run.Click += async (_, _) =>
             {
                 var command = await PromptWindow.AskAsync(this, "Node 执行", $"在 {title} 上执行命令");
