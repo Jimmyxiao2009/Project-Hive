@@ -38,8 +38,8 @@ public sealed class SshDeviceService(HiveDbContext db, VaultService vault)
         await db.SaveChangesAsync(ct);
         var report = await Task.Run(async () =>
         {
-            var credential = await ResolveCredentialAsync(node, ct);
-            using var client = Connect(node, credential);
+            var (credential, fingerprint) = await ResolveCredentialAsync(node, ct);
+            using var client = Connect(node, credential, fingerprint);
             var workspace = Normalize(node.Workspace);
             var directory = Normalize(workingDirectory == "." ? workspace : Path.Combine(workspace, workingDirectory));
             if (!directory.StartsWith(workspace.TrimEnd('/') + "/", StringComparison.Ordinal) && directory != workspace)
@@ -62,12 +62,13 @@ public sealed class SshDeviceService(HiveDbContext db, VaultService vault)
         await db.SaveChangesAsync(ct);
         var report = await Task.Run(async () =>
         {
-            var credential = await ResolveCredentialAsync(node, ct);
-            using var client = Connect(node, credential);
+            var (credential, fingerprint) = await ResolveCredentialAsync(node, ct);
+            using var client = Connect(node, credential, fingerprint);
             var root = Normalize(node.Workspace);
             var full = Normalize(Path.Combine(root, path));
             if (full != root && !full.StartsWith(root.TrimEnd('/') + "/", StringComparison.Ordinal)) throw new UnauthorizedAccessException("Path escapes SSH workspace");
             using var sftp = new SftpClient(client.ConnectionInfo);
+            sftp.HostKeyReceived += (_, e) => e.CanTrust = string.Equals(e.FingerPrintSHA256, fingerprint, StringComparison.Ordinal);
             sftp.Connect();
             try
             {
@@ -105,21 +106,31 @@ public sealed class SshDeviceService(HiveDbContext db, VaultService vault)
         return report;
     }
 
-    private async Task<string> ResolveCredentialAsync(NodeEntity node, CancellationToken ct)
+    private async Task<(string Credential, string Fingerprint)> ResolveCredentialAsync(NodeEntity node, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(node.SshSecretId)) throw new InvalidOperationException("SSH credential is not configured");
-        return await vault.ResolveAsync(node.SshSecretId, "hub", "ssh", ct)
+        var value = await vault.ResolveAsync(node.SshSecretId, "hub", "ssh", ct)
             ?? throw new UnauthorizedAccessException("Hub is not granted access to this SSH credential");
+        const string marker = "HIVE_SSH_HOST_KEY_SHA256=";
+        var newline = value.IndexOf('\n');
+        if (!value.StartsWith(marker, StringComparison.Ordinal) || newline < 0)
+            throw new InvalidOperationException("SSH secret must begin with HIVE_SSH_HOST_KEY_SHA256=<SHA256:...> followed by the key/password");
+        var fingerprint = value[marker.Length..newline].Trim();
+        if (!fingerprint.StartsWith("SHA256:", StringComparison.Ordinal) || fingerprint.Length < 20)
+            throw new InvalidOperationException("Invalid SSH host key SHA256 fingerprint");
+        return (value[(newline + 1)..].Trim(), fingerprint);
     }
 
-    private static SshClient Connect(NodeEntity node, string credential)
+    private static SshClient Connect(NodeEntity node, string credential, string fingerprint)
     {
         if (string.IsNullOrWhiteSpace(node.Host) || string.IsNullOrWhiteSpace(node.Username)) throw new InvalidOperationException("SSH host and username are required");
         var methods = credential.Contains("PRIVATE KEY", StringComparison.Ordinal)
             ? (IEnumerable<AuthenticationMethod>)[new PrivateKeyAuthenticationMethod(node.Username, new PrivateKeyFile(new MemoryStream(Encoding.UTF8.GetBytes(credential))))]
             : [new PasswordAuthenticationMethod(node.Username, credential)];
         var connection = new Renci.SshNet.ConnectionInfo(node.Host, node.Port, node.Username, methods.ToArray()) { Timeout = TimeSpan.FromSeconds(15) };
-        var client = new SshClient(connection); client.Connect(); return client;
+        var client = new SshClient(connection);
+        client.HostKeyReceived += (_, e) => e.CanTrust = string.Equals(e.FingerPrintSHA256, fingerprint, StringComparison.Ordinal);
+        client.Connect(); return client;
     }
 
     private static void EnsureDirectory(SftpClient client, string directory)

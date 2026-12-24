@@ -108,4 +108,6 @@ POST /api/node/v1/report
 
 Owner 通过 `POST /api/nodes/ssh` 注册无 Daemon 设备，参数为 `nodeId/name/host/port/username/secretId/workspace`。SSH 私钥或密码保存在 Vault，仅授权 `hub` 的 `ssh` 用途。Hub 使用 SSH.NET 执行命令和 SFTP 文件操作，模型仍只看到统一 `bash/read_file/write_file` 工具。
 
-SSH 路径限制在配置的 workspace 内；手动执行返回持久化 Execution ID。SSH Node 不参与原生心跳超时判定。当前使用系统信任库验证主机密钥，尚未实现 known_hosts 固定，也没有真实 SSH 服务器联调记录。
+SSH 路径限制在配置的 workspace 内；手动执行返回持久化 Execution ID。SSH Node 不参与原生心跳超时判定。主机密钥通过 SHA256 指纹固定：Vault Secret 内容首行必须是 `HIVE_SSH_HOST_KEY_SHA256=SHA256:...`，第二行起为私钥或密码，指纹不匹配会拒绝连接。
+
+GitHub Actions 使用临时 sshd 执行真实联调，覆盖固定主机密钥、Vault 授权审计、SFTP 列表、shell 命令和持久化结果。

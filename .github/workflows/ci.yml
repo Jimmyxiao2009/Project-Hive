@@ -19,6 +19,11 @@ jobs:
       - run: python3 scripts/smoke.py
         env:
           DOTNET: dotnet
+      - run: sudo apt-get update && sudo apt-get install -y openssh-server
+      - run: sudo mkdir -p /run/sshd
+      - run: python3 scripts/smoke_ssh.py
+        env:
+          DOTNET: dotnet
 
   node-matrix:
     strategy:
