@@ -26,7 +26,7 @@
 - [x] 真实 Hub + Node Daemon 端到端注册、租约、shell 执行与结果持久化
 - [x] 审批 Web UI 与审计展示
 - [x] InitialHive EF migration 与 UTC ticks 持久化
-- [ ] SSH-only Node 适配器
+- [x] SSH-only Node 适配器（SSH.NET，Vault 凭据；待真实 SSH 服务器联调）
 - [ ] MCP / Skills 插件体系
 - [ ] 发言预算跨重启持久化
 - [ ] 大文件分片传输与产物完整恢复

@@ -81,17 +81,19 @@ public sealed class DeviceService(HiveDbContext db)
 }
 
 /// <summary>Uniform device facade. Remote operations are durable queued executions, never inline model SSH.</summary>
-public sealed class NodeDeviceService(HiveDbContext db, ExecutionService executions, IDeviceExecutor local)
+public sealed class NodeDeviceService(HiveDbContext db, ExecutionService executions, IDeviceExecutor local, SshDeviceService ssh)
 {
     public async Task<string> ReadAsync(string nodeId, string path, CancellationToken ct)
     {
         if (nodeId == "hub") return await local.ReadFileAsync(path, ct);
+        var node = await NodeAsync(nodeId, ct); if (node.Transport == "ssh") return await ssh.ReadAsync(node, path, ct);
         return (await RunAsync(nodeId, "read_file", path, "{}", ct)).Stdout;
     }
 
     public async Task WriteAsync(string nodeId, string path, string content, CancellationToken ct)
     {
         if (nodeId == "hub") { await local.WriteFileAsync(path, content, ct); return; }
+        var node = await NodeAsync(nodeId, ct); if (node.Transport == "ssh") { await ssh.WriteAsync(node, path, content, ct); return; }
         var result = await RunAsync(nodeId, "write_file", path, JsonSerializer.Serialize(new { content }), ct);
         if (result.ExitCode != 0) throw new IOException(result.Stderr);
     }
@@ -99,12 +101,14 @@ public sealed class NodeDeviceService(HiveDbContext db, ExecutionService executi
     public async Task<string> ListAsync(string nodeId, string path, CancellationToken ct)
     {
         if (nodeId == "hub") return await local.ListFilesAsync(path, ct);
+        var node = await NodeAsync(nodeId, ct); if (node.Transport == "ssh") return await ssh.ListAsync(node, path, ct);
         return (await RunAsync(nodeId, "list_files", path, "{}", ct)).Stdout;
     }
 
     public async Task<byte[]> DownloadAsync(string nodeId, string path, CancellationToken ct)
     {
         if (nodeId == "hub") return await local.DownloadAsync(path, ct);
+        var node = await NodeAsync(nodeId, ct); if (node.Transport == "ssh") return await ssh.DownloadAsync(node, path, ct);
         var result = await RunAsync(nodeId, "download_file", path, "{}", ct);
         return result.ExitCode == 0 ? Convert.FromBase64String(result.Stdout) : throw new IOException(result.Stderr);
     }
@@ -112,6 +116,7 @@ public sealed class NodeDeviceService(HiveDbContext db, ExecutionService executi
     public async Task UploadAsync(string nodeId, string path, byte[] content, CancellationToken ct)
     {
         if (nodeId == "hub") { await local.UploadAsync(path, content, ct); return; }
+        var node = await NodeAsync(nodeId, ct); if (node.Transport == "ssh") { await ssh.UploadAsync(node, path, content, ct); return; }
         var result = await RunAsync(nodeId, "upload_file", path, JsonSerializer.Serialize(new { contentBase64 = Convert.ToBase64String(content) }), ct);
         if (result.ExitCode != 0) throw new IOException(result.Stderr);
     }
@@ -136,6 +141,7 @@ public sealed class NodeDeviceService(HiveDbContext db, ExecutionService executi
 
     public async Task<ExecutionReport> ExecuteCommandAsync(string nodeId, string command, string workingDirectory, int timeoutSeconds, CancellationToken ct)
     {
+        var node = await NodeAsync(nodeId, ct); if (node.Transport == "ssh") return await ssh.ExecuteCommandAsync(node, command, workingDirectory, timeoutSeconds, ct);
         var execution = new ExecutionClaim(Guid.NewGuid(), Guid.NewGuid(), "hub-tool", nodeId, command, workingDirectory, timeoutSeconds,
             RuntimeGuards.StableHash(command + Guid.NewGuid()), 1, null);
         await executions.EnqueueRemoteAsync(execution, ct);
@@ -150,4 +156,7 @@ public sealed class NodeDeviceService(HiveDbContext db, ExecutionService executi
         }
         throw new TimeoutException($"Remote execution {execution.ExecutionId} exceeded wait deadline");
     }
+
+    private async Task<NodeEntity> NodeAsync(string nodeId, CancellationToken ct) =>
+        await db.Nodes.AsNoTracking().FirstAsync(x => x.NodeId == nodeId, ct);
 }

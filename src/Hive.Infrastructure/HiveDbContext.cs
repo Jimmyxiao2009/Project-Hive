@@ -157,6 +157,12 @@ public sealed class NodeEntity
     public long DiskFreeBytes { get; set; }
     public string? CurrentExecutionId { get; set; }
     public string TokenHash { get; set; } = "";
+    public string Transport { get; set; } = "native";
+    public string? Host { get; set; }
+    public int Port { get; set; } = 22;
+    public string? Username { get; set; }
+    public string? SshSecretId { get; set; }
+    public string Workspace { get; set; } = ".";
     public DateTimeOffset LastSeenAt { get; set; }
     public DateTimeOffset RegisteredAt { get; set; }
 }

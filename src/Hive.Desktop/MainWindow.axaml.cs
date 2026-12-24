@@ -151,6 +151,25 @@ public partial class MainWindow : Window
             return;
         }
         AddSection(PageTitle.Text ?? "状态");
+        if (_page == "settings")
+        {
+            var approvals = await ApiAsync("/approvals");
+            if (approvals.ValueKind == JsonValueKind.Array)
+                foreach (var approval in approvals.EnumerateArray())
+                {
+                    AddItem(approval.GetProperty("toolName").GetString() ?? "审批", approval.GetProperty("status").GetString() ?? "", approval.GetProperty("argumentsJson").GetString());
+                    var decide = new Button { Content = "批准或拒绝", HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 0, 0, 8) };
+                    decide.Click += async (_, _) =>
+                    {
+                        var choice = await PromptWindow.AskAsync(this, "工具审批", "输入“批准”或“拒绝”");
+                        if (choice != "批准" && choice != "拒绝") return;
+                        var id = approval.GetProperty("id").GetGuid();
+                        await ApiAsync($"/approvals/{id}/decide?approved={choice == "批准"}", HttpMethod.Post);
+                        await LoadManagementAsync();
+                    };
+                    ManagementContent.Children.Add(decide);
+                }
+        }
         foreach (var item in data.EnumerateArray())
         {
             var title = item.TryGetProperty("name", out var n) ? n.GetString() : item.TryGetProperty("agentId", out var a) ? a.GetString() : item.TryGetProperty("nodeId", out var node) ? node.GetString() : item.GetProperty("id").GetString();
@@ -167,6 +186,32 @@ public partial class MainWindow : Window
         panel.Children.Add(new TextBlock { Text = title + (string.IsNullOrEmpty(badge) ? "" : "   " + badge), FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
         if (!string.IsNullOrEmpty(detail)) panel.Children.Add(new TextBlock { Text = detail.Length > 1200 ? detail[..1200] + "…" : detail, Foreground = Brushes.Gray, FontSize = 12, TextWrapping = TextWrapping.Wrap });
         border.Child = panel; ManagementContent.Children.Add(border);
+        if (_page == "nodes" && !string.IsNullOrEmpty(title))
+        {
+            var run = new Button { Content = "执行命令", HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 8, 0, 0) };
+            run.Click += async (_, _) =>
+            {
+                var command = await PromptWindow.AskAsync(this, "Node 执行", $"在 {title} 上执行命令");
+                if (string.IsNullOrWhiteSpace(command)) return;
+                try
+                {
+                    var created = await ApiAsync($"/nodes/{Uri.EscapeDataString(title)}/executions", HttpMethod.Post, new { command, timeoutSeconds = 120 });
+                    var id = created.GetProperty("executionId").GetGuid();
+                    for (var i = 0; i < 120; i++)
+                    {
+                        await Task.Delay(500);
+                        var result = await ApiAsync($"/executions/{id}");
+                        if (result.GetProperty("status").GetString() == "done")
+                        {
+                            await PromptWindow.AskAsync(this, "执行结果", $"exit {result.GetProperty("exitCode")}\n{result.GetProperty("stdout").GetString()}\n{result.GetProperty("stderr").GetString()}", "关闭");
+                            return;
+                        }
+                    }
+                }
+                catch (Exception ex) { await PromptWindow.AskAsync(this, "执行失败", ex.Message, "关闭"); }
+            };
+            ManagementContent.Children.Add(run);
+        }
     }
 
     private async void Send_Click(object? sender, RoutedEventArgs e) => await SendAsync();

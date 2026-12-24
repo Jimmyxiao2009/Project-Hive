@@ -98,4 +98,6 @@ python3 scripts/smoke.py
 
 ## 路线图边界
 
-尚未完成：SSH-only Node、完整 MCP/Skills 插件体系、跨重启发言预算、大规模多 Hub 扩展、完整审批审计 UI、Android 原生 Observer。手机当前使用响应式 Web；Avalonia Android 是未来选项。
+SSH-only 设备已实现统一适配（需在 Vault 配置 SSH 私钥或密码，并授权 `hub/ssh`），但尚无真实 SSH 服务器联调记录。
+
+尚未完成：完整 MCP/Skills 插件管理 UI、跨重启发言预算、大规模多 Hub 扩展、大文件分片传输、Android 原生 Observer。手机当前使用响应式 Web；Avalonia Android 是未来选项。

@@ -48,6 +48,7 @@ builder.Services.AddSingleton<McpClientManager>();
 builder.Services.AddHostedService(sp => sp.GetRequiredService<McpClientManager>());
 builder.Services.AddScoped<DeviceService>();
 builder.Services.AddScoped<NodeDeviceService>();
+builder.Services.AddScoped<SshDeviceService>();
 builder.Services.AddScoped<LocalDeviceExecutor>();
 builder.Services.AddScoped<IDeviceExecutor>(sp => sp.GetRequiredService<LocalDeviceExecutor>());
 builder.Services.AddScoped<ModelProviderFactory>();

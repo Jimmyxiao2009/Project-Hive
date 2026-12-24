@@ -83,6 +83,18 @@ public static class ApiEndpoints
         api.MapGet("/tasks/{id:guid}/history", async (Guid id, long? afterVersion, BlackboardService board) => Results.Ok(await board.HistoryAsync(id, afterVersion ?? 0, CancellationToken.None)));
 
         api.MapGet("/nodes", async (DeviceService devices) => Results.Ok(await devices.ListAsync(CancellationToken.None)));
+        api.MapPost("/nodes/ssh", async (SshNodeRegister req, HiveDbContext db, VaultService vault, SshDeviceService ssh) =>
+        {
+            if (await db.Nodes.AnyAsync(x => x.NodeId == req.NodeId)) return Results.Conflict();
+            var node = new NodeEntity { NodeId = req.NodeId, Name = req.Name, Os = "SSH", Arch = "remote",
+                Transport = "ssh", Host = req.Host, Port = req.Port, Username = req.Username,
+                SshSecretId = req.SecretId, Workspace = req.Workspace, CapabilitiesJson = "[\"bash\",\"files\"]",
+                Status = NodeStatus.Online, TokenHash = "ssh", LastSeenAt = DateTimeOffset.UtcNow, RegisteredAt = DateTimeOffset.UtcNow };
+            db.Nodes.Add(node); await db.SaveChangesAsync();
+            await vault.GrantAsync(req.SecretId, "hub", "ssh", CancellationToken.None);
+            await ssh.ListAsync(node, ".", CancellationToken.None); // verify real connectivity before returning success
+            return Results.Ok(new { nodeId = req.NodeId, status = "Online" });
+        }).RequireAuthorization("Owner");
         api.MapPost("/nodes/{nodeId}/drain", async (string nodeId, HiveDbContext db) =>
         {
             var node = await db.Nodes.FirstOrDefaultAsync(x => x.NodeId == nodeId) ?? throw new KeyNotFoundException();
@@ -90,11 +102,16 @@ public static class ApiEndpoints
         });
 
         api.MapGet("/executions/{id:guid}", async (Guid id, ExecutionService executions) => await executions.GetAsync(id, CancellationToken.None) is { } e ? Results.Ok(e) : Results.NotFound());
-        api.MapPost("/nodes/{nodeId}/executions", async (string nodeId, ExecutionRequest req, ExecutionService executions, HiveDbContext db, ClaimsPrincipal principal) =>
+        api.MapPost("/nodes/{nodeId}/executions", async (string nodeId, ExecutionRequest req, ExecutionService executions, NodeDeviceService device, HiveDbContext db, ClaimsPrincipal principal) =>
         {
             if (!principal.IsInRole("Owner")) return Results.Forbid();
             var node = await db.Nodes.AsNoTracking().FirstOrDefaultAsync(x => x.NodeId == nodeId && x.Status != NodeStatus.Offline)
                 ?? throw new InvalidOperationException("Node is unavailable");
+            if (node.Transport == "ssh")
+            {
+                var report = await device.ExecuteCommandAsync(nodeId, req.Command, ".", Math.Clamp(req.TimeoutSeconds ?? 120, 1, 3600), CancellationToken.None);
+                return Results.Ok(new { executionId = report.ExecutionId });
+            }
             var executionId = Guid.NewGuid();
             var idempotencyKey = RuntimeGuards.StableHash(nodeId + req.Command + executionId);
             await executions.EnqueueRemoteAsync(new ExecutionClaim(executionId, Guid.Empty, principal.Identity?.Name ?? "user", nodeId,
@@ -244,6 +261,7 @@ public sealed record SecretInput(string Name, string? Kind, string Value, string
 public sealed record GrantRequest(string PrincipalId, string Purpose);
 public sealed record NodeClaimRequest(string NodeId);
 public sealed record ExecutionRequest(string Command, int? TimeoutSeconds);
+public sealed record SshNodeRegister(string NodeId, string Name, string Host, int Port, string Username, string SecretId, string Workspace);
 public sealed record LeaseRenew(string NodeId, Guid ExecutionId, string LeaseToken);
 public sealed record ExecutionOutput(string NodeId, Guid ExecutionId, string Stdout, string Stderr);
 

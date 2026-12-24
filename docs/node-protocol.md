@@ -106,4 +106,6 @@ POST /api/node/v1/report
 
 ## 7. SSH-only 设备
 
-目标架构允许通过 SSH 接入无需 Daemon 的设备，但当前版本尚未实现 SSH 适配器。不得把计划能力当作已完成功能。
+Owner 通过 `POST /api/nodes/ssh` 注册无 Daemon 设备，参数为 `nodeId/name/host/port/username/secretId/workspace`。SSH 私钥或密码保存在 Vault，仅授权 `hub` 的 `ssh` 用途。Hub 使用 SSH.NET 执行命令和 SFTP 文件操作，模型仍只看到统一 `bash/read_file/write_file` 工具。
+
+SSH 路径限制在配置的 workspace 内；手动执行返回持久化 Execution ID。SSH Node 不参与原生心跳超时判定。当前使用系统信任库验证主机密钥，尚未实现 known_hosts 固定，也没有真实 SSH 服务器联调记录。

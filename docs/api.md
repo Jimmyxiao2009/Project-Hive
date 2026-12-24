@@ -97,6 +97,7 @@ Observer 按 EventId 去重，断线后通过 REST 重新读取状态。
 ## Node 与执行
 
 - `GET /api/nodes`
+- `POST /api/nodes/ssh {nodeId,name,host,port,username,secretId,workspace}`（Owner，注册并验证 SSH-only 设备）
 - `POST /api/nodes/{nodeId}/drain`
 - `POST /api/nodes/{nodeId}/executions {command,timeoutSeconds}`（Owner，运维手动下发真实命令）
 - `GET /api/executions/{id}`
