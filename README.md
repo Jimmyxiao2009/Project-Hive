@@ -4,6 +4,8 @@
 
 GitHub 仓库：https://github.com/Jimmyxiao2009/Project-Hive
 
+发布由 Release Please 管理：合并版本 PR 后自动创建 `vX.Y.Z` Tag，随后构建 Hub、三平台 Node、三平台 Avalonia 桌面端和 GHCR 镜像，并附带 `SHA256SUMS` 发布到 GitHub Releases。
+
 **用户是老板，秘书 Queen 负责协调，Worker 是具有独立身份的员工。**
 
 Project Hive 是一个由 C#/.NET 10 构建的通用 Multi-Agent Harness。Hub 常驻服务器，Node 分布式执行，Observer 通过公司工作群观察和协作。它不是多模型聊天套壳。
