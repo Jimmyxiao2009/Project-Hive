@@ -1,0 +1,9 @@
+{
+  "HubUrl": "https://hive.example.com",
+  "NodeId": "office-linux",
+  "Name": "办公室 Linux",
+  "DataDirectory": "/var/lib/hive-node",
+  "Workspace": "/srv/hive-workspace",
+  "MaxParallel": 2,
+  "Capabilities": ["bash", "files", "http"]
+}

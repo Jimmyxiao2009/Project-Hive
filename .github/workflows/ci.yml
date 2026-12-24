@@ -1,0 +1,42 @@
+name: build-test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet restore Hive.slnx
+      - run: dotnet build Hive.slnx --no-restore -c Release
+      - run: dotnet test Hive.slnx --no-build -c Release --logger trx
+      - run: dotnet list Hive.slnx package --vulnerable --include-transitive
+      - run: python3 scripts/smoke.py
+        env:
+          DOTNET: dotnet
+
+  node-matrix:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish src/Hive.Node/Hive.Node.csproj -c Release -r ${{ matrix.os == 'windows-latest' && 'win-x64' || matrix.os == 'macos-latest' && 'osx-arm64' || 'linux-x64' }} --self-contained false -o artifacts/node
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - run: docker build -f deploy/Dockerfile -t hive:hub --target hub .

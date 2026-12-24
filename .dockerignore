@@ -1,0 +1,10 @@
+**/bin
+**/obj
+.git
+data
+artifacts
+TestResults
+*.db
+*.db-wal
+*.db-shm
+.env

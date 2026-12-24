@@ -1,0 +1,60 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Hive.Desktop.MainWindow"
+        Title="Project Hive" Width="1180" Height="780" MinWidth="760" MinHeight="520"
+        Background="#F6F5F1">
+  <Grid>
+    <Grid ColumnDefinitions="210,*">
+      <Border Background="#FFFFFF" BorderBrush="#E5E6DF" BorderThickness="0,0,1,0" Padding="16">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Top" Spacing="3" Margin="4,4,4,26">
+            <TextBlock Text="H" FontSize="30" FontWeight="Bold" Foreground="#496B4E" />
+            <TextBlock Text="Project Hive" FontSize="18" FontWeight="SemiBold" />
+            <TextBlock Text="多 Agent 虚拟公司" FontSize="12" Foreground="#7B8178" />
+          </StackPanel>
+          <StackPanel DockPanel.Dock="Bottom" Spacing="8">
+            <TextBlock x:Name="ConnectionStatus" Text="未连接" FontSize="12" Foreground="#7B8178" />
+            <Button Content="退出登录" HorizontalAlignment="Stretch" Click="Logout_Click" />
+          </StackPanel>
+          <StackPanel Spacing="4">
+            <Button Name="NavChat" Content="工作群" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="Nav_Click" />
+            <Button Name="NavBoard" Content="Blackboard" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="Nav_Click" />
+            <Button Name="NavNodes" Content="设备 Node" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="Nav_Click" />
+            <Button Name="NavAgents" Content="Agent 通讯录" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="Nav_Click" />
+            <Button Name="NavAutomations" Content="自动化任务" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="Nav_Click" />
+            <Button Name="NavModels" Content="模型配置" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="Nav_Click" />
+            <Button Name="NavSettings" Content="运行与系统" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Click="Nav_Click" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <Grid Grid.Column="1">
+        <Grid RowDefinitions="Auto,*">
+          <Grid ColumnDefinitions="*,Auto" Margin="26,18,26,14">
+            <StackPanel><TextBlock x:Name="PageTitle" Text="公司工作群" FontSize="21" FontWeight="SemiBold" /><TextBlock x:Name="PageSubtitle" Text="秘书与员工在这里自然协作" Foreground="#7B8178" FontSize="12" /></StackPanel>
+            <Button Grid.Column="1" Content="◐" Width="38" Click="Theme_Click" />
+          </Grid>
+          <Grid Grid.Row="1" Margin="26,0,26,22">
+            <Grid x:Name="ChatPage" RowDefinitions="*,Auto,Auto">
+              <ScrollViewer x:Name="ChatScroll"><StackPanel x:Name="Messages" Spacing="16" /></ScrollViewer>
+              <Border Grid.Row="1" BorderBrush="#E5E6DF" BorderThickness="0,1,0,0" Padding="0,14,0,0">
+                <Grid ColumnDefinitions="*,Auto"><TextBox x:Name="MessageInput" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="54" MaxHeight="130" KeyDown="MessageInput_KeyDown" /><Button Grid.Column="1" Content="发送" Margin="10,0,0,0" Click="Send_Click" /></Grid>
+              </Border>
+              <TextBlock Grid.Row="2" Text="Enter 发送 · Shift+Enter 换行 · 仅显式 @、回复或协作请求唤醒 Agent" FontSize="11" Foreground="#7B8178" Margin="2,8,0,0" />
+            </Grid>
+            <ScrollViewer x:Name="ManagementPage" IsVisible="False"><StackPanel x:Name="ManagementContent" Spacing="12" /></ScrollViewer>
+            <Grid x:Name="LoginPage" IsVisible="False" MaxWidth="330" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <StackPanel Spacing="14">
+                <TextBlock Text="Project Hive" FontSize="30" FontWeight="Bold" Foreground="#496B4E" />
+                <TextBlock Text="登录你的公司工作台" Foreground="#7B8178" />
+                <TextBox x:Name="Username" Text="boss" PlaceholderText="用户名" />
+                <TextBox x:Name="Password" Text="ChangeMe-Hive-2026!" PasswordChar="●" PlaceholderText="密码" />
+                <Button Content="进入工作群" Click="Login_Click" />
+                <TextBlock x:Name="LoginError" Foreground="#A64141" TextWrapping="Wrap" />
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </Grid>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>

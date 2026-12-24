@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Hive.Core/Hive.Core.csproj" />
+    <Project Path="src/Hive.Infrastructure/Hive.Infrastructure.csproj" />
+    <Project Path="src/Hive.Server/Hive.Server.csproj" />
+    <Project Path="src/Hive.Node/Hive.Node.csproj" />
+    <Project Path="src/Hive.Desktop/Hive.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Hive.Tests/Hive.Tests.csproj" />
+  </Folder>
+</Solution>

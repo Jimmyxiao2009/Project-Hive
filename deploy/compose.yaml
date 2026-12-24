@@ -1,0 +1,43 @@
+services:
+  hub:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: hub
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5080:5080"
+    environment:
+      HIVE_ADMIN_PASSWORD: ${HIVE_ADMIN_PASSWORD:?set HIVE_ADMIN_PASSWORD}
+      HIVE_MASTER_KEY: ${HIVE_MASTER_KEY:?set HIVE_MASTER_KEY}
+      HIVE_JWT_KEY: ${HIVE_JWT_KEY:?set HIVE_JWT_KEY}
+      HIVE_MODEL_API_KEY: ${HIVE_MODEL_API_KEY:-}
+      HIVE_MODEL_BASE_URL: ${HIVE_MODEL_BASE_URL:-https://api.openai.com/v1}
+      HIVE_MODEL: ${HIVE_MODEL:-gpt-4.1-mini}
+      HIVE_NODE_ENROLLMENT_TOKEN: ${HIVE_NODE_ENROLLMENT_TOKEN:?set HIVE_NODE_ENROLLMENT_TOKEN}
+    volumes:
+      - hive-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/5080'"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  node:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: node
+    restart: unless-stopped
+    command: ["--hub=http://hub:5080", "--id=docker-node", "--workspace=/workspace"]
+    environment:
+      HIVE_NODE_ENROLLMENT_TOKEN: ${HIVE_NODE_ENROLLMENT_TOKEN:?set HIVE_NODE_EN_TOKEN}
+    volumes:
+      - node-data:/data
+      - hive-workspace:/workspace
+    depends_on:
+      hub:
+        condition: service_healthy
+volumes:
+  hive-data:
+  node-data:
+  hive-workspace:
