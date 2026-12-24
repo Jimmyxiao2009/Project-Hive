@@ -1,5 +1,9 @@
 # Project Hive
 
+[![Build and test](https://github.com/Jimmyxiao2009/Project-Hive/actions/workflows/ci.yml/badge.svg)](https://github.com/Jimmyxiao2009/Project-Hive/actions/workflows/ci.yml)
+
+GitHub 仓库：https://github.com/Jimmyxiao2009/Project-Hive
+
 **用户是老板，秘书 Queen 负责协调，Worker 是具有独立身份的员工。**
 
 Project Hive 是一个由 C#/.NET 10 构建的通用 Multi-Agent Harness。Hub 常驻服务器，Node 分布式执行，Observer 通过公司工作群观察和协作。它不是多模型聊天套壳。
