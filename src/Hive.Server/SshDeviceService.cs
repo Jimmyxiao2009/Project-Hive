@@ -68,7 +68,7 @@ public sealed class SshDeviceService(HiveDbContext db, VaultService vault)
             var full = Normalize(Path.Combine(root, path));
             if (full != root && !full.StartsWith(root.TrimEnd('/') + "/", StringComparison.Ordinal)) throw new UnauthorizedAccessException("Path escapes SSH workspace");
             using var sftp = new SftpClient(client.ConnectionInfo);
-            sftp.HostKeyReceived += (_, e) => e.CanTrust = string.Equals(e.FingerPrintSHA256, fingerprint, StringComparison.Ordinal);
+            sftp.HostKeyReceived += (_, e) => e.CanTrust = string.Equals("SHA256:" + e.FingerPrintSHA256, fingerprint.TrimEnd('='), StringComparison.Ordinal);
             sftp.Connect();
             try
             {
@@ -129,7 +129,7 @@ public sealed class SshDeviceService(HiveDbContext db, VaultService vault)
             : [new PasswordAuthenticationMethod(node.Username, credential)];
         var connection = new Renci.SshNet.ConnectionInfo(node.Host, node.Port, node.Username, methods.ToArray()) { Timeout = TimeSpan.FromSeconds(15) };
         var client = new SshClient(connection);
-        client.HostKeyReceived += (_, e) => e.CanTrust = string.Equals(e.FingerPrintSHA256, fingerprint, StringComparison.Ordinal);
+        client.HostKeyReceived += (_, e) => e.CanTrust = string.Equals("SHA256:" + e.FingerPrintSHA256, fingerprint.TrimEnd('='), StringComparison.Ordinal);
         client.Connect(); return client;
     }
 
