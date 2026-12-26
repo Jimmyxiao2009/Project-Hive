@@ -58,5 +58,7 @@ jobs:
           distribution: microsoft
           java-version: '17'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
       - run: dotnet workload install android
       - run: dotnet build src/Hive.Android/Hive.Android.csproj -c Release
