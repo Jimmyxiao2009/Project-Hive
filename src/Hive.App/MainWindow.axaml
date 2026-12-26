@@ -46,8 +46,9 @@
               <StackPanel Spacing="14">
                 <TextBlock Text="Project Hive" FontSize="30" FontWeight="Bold" Foreground="#496B4E" />
                 <TextBlock Text="登录你的公司工作台" Foreground="#7B8178" />
+                <TextBox x:Name="HubUrl" Text="http://127.0.0.1:5080/" PlaceholderText="Hub 地址，如 https://hive.example.com" />
                 <TextBox x:Name="Username" Text="boss" PlaceholderText="用户名" />
-                <TextBox x:Name="Password" Text="ChangeMe-Hive-2026!" PasswordChar="●" PlaceholderText="密码" />
+                <TextBox x:Name="Password" PasswordChar="●" PlaceholderText="密码" />
                 <Button Content="进入工作群" Click="Login_Click" />
                 <TextBlock x:Name="LoginError" Foreground="#A64141" TextWrapping="Wrap" />
               </StackPanel>

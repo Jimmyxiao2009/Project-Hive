@@ -45,3 +45,18 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: docker build -f deploy/Dockerfile -t hive:hub --target hub .
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-java@v5
+        with:
+          distribution: microsoft
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - run: dotnet workload install android
+      - run: dotnet build src/Hive.Android/Hive.Android.csproj -c Release

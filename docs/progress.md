@@ -27,6 +27,7 @@
 - [x] 审批 Web UI 与审计展示
 - [x] InitialHive EF migration 与 UTC ticks 持久化
 - [x] SSH-only Node 适配器（SSH.NET，Vault 凭据，SHA256 主机密钥固定，真实 sshd 联调）
+- [x] Avalonia Android Observer 与 GitHub Actions APK 构建（调试签名侧载）
 - [ ] MCP / Skills 插件体系
 - [ ] 发言预算跨重启持久化
 - [ ] 大文件分片传输与产物完整恢复

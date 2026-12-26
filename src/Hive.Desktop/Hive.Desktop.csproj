@@ -4,10 +4,7 @@
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Avalonia" Version="12.2.2" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
-    <PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.16" />
-    <ProjectReference Include="../Hive.Core/Hive.Core.csproj" />
+    <ProjectReference Include="../Hive.App/Hive.App.csproj" />
   </ItemGroup>
 </Project>

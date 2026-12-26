@@ -26,6 +26,13 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        var configuredHub = Environment.GetEnvironmentVariable("HIVE_HUB_URL");
+        if (!string.IsNullOrWhiteSpace(configuredHub)) _http.BaseAddress = new Uri(configuredHub);
+        HubUrl.Text = _http.BaseAddress.ToString();
+        if (OperatingSystem.IsAndroid())
+        {
+            Width = double.NaN; Height = double.NaN; MinWidth = 0; MinHeight = 0;
+        }
         _access = Environment.GetEnvironmentVariable("HIVE_ACCESS_TOKEN");
         _refresh = Environment.GetEnvironmentVariable("HIVE_REFRESH_TOKEN");
         if (_access is not null) _ = StartAsync();
@@ -56,6 +63,9 @@ public partial class MainWindow : Window
     {
         try
         {
+            if (!Uri.TryCreate(HubUrl.Text, UriKind.Absolute, out var hubUrl) || hubUrl.Scheme is not ("http" or "https"))
+                throw new InvalidOperationException("Hub 地址必须是有效的 http/https URL");
+            _http.BaseAddress = hubUrl;
             var response = await _http.PostAsJsonAsync("api/auth/login", new { username = Username.Text, password = Password.Text });
             if (!response.IsSuccessStatusCode) throw new InvalidOperationException("用户名或密码错误");
             using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());

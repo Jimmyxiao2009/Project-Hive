@@ -4,7 +4,7 @@
 
 GitHub 仓库：https://github.com/Jimmyxiao2009/Project-Hive
 
-发布由 Release Please 管理：main 更新后自动创建 `vX.Y.Z` Tag，随后构建 Hub、Node、Avalonia 桌面端和 GHCR 镜像，并附带校验和发布到 GitHub Releases。Linux/Windows 包独立发布，macOS 包通过独立工作流追加，避免 macOS Runner 排队阻塞其他平台。
+发布由 Release Please 管理：main 更新后自动创建 `vX.Y.Z` Tag，随后构建 Hub、Node、Avalonia 桌面端、Android APK 和 GHCR 镜像，并附带校验和发布到 GitHub Releases。Linux/Windows 包独立发布，macOS 和 Android 包通过独立工作流追加，避免单一平台 Runner 排队阻塞其他平台。
 
 **用户是老板，秘书 Queen 负责协调，Worker 是具有独立身份的员工。**
 
@@ -18,7 +18,7 @@ Project Hive 是一个由 C#/.NET 10 构建的通用 Multi-Agent Harness。Hub �
 
 - ASP.NET Core 10 / SignalR / EF Core 10 / SQLite WAL
 - .NET 10 原生 Node Daemon，Windows / Linux / macOS
-- Avalonia 12 桌面 Observer + 响应式 Web Observer
+- Avalonia 12 桌面/Android Observer + 响应式 Web Observer
 - OpenAI Chat Completions、OpenAI-compatible、Anthropic Messages SSE
 - AES-256-GCM Vault、JWT、Cron/Interval/Event 自动化
 
@@ -33,7 +33,7 @@ Project Hive 是一个由 C#/.NET 10 构建的通用 Multi-Agent Harness。Hub �
 - Vault 加密、按 Agent/用途授权、访问审计、日志脱敏。
 - 私有记忆、Cron/固定间隔/事件自动化。
 - 文件 Skills 按需加载与 MCP stdio 工具客户端。
-- Web 与 Avalonia  Observer 的核心页面。
+- Web 与 Avalonia 桌面/Android Observer 的核心页面。
 
 ## 快速开始
 
@@ -106,4 +106,6 @@ python3 scripts/smoke.py
 
 SSH-only 设备已实现统一适配（需在 Vault 配置 SSH 私钥或密码，并授权 `hub/ssh`），但尚无真实 SSH 服务器联调记录。
 
-尚未完成：完整 MCP/Skills 插件管理 UI、跨重启发言预算、大规模多 Hub 扩展、大文件分片传输、Android 原生 Observer。手机当前使用响应式 Web；Avalonia Android 是未来选项。
+Android Observer 复用 Avalonia UI，登录页可配置 Hub 地址；GitHub Actions 构建并发布可安装 APK。当前 APK 使用调试签名，适合侧载测试，正式应用商店发布需替换为发布签名。
+
+尚未完成：完整 MCP/Skills 插件管理 UI、跨重启发言预算、大规模多 Hub 扩展、大文件分片传输。
