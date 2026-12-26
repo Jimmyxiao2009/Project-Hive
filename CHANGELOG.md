@@ -13,3 +13,11 @@ All notable changes to Project Hive are documented here by Release Please.
 - AES-GCM Vault, approvals, automation, model providers, Skills and MCP stdio tools.
 - Responsive Web Observer and Avalonia desktop Observer.
 - GitHub CI, real Hub/Node and SSH integration tests, Docker deployment and cross-platform releases.
+
+## 0.1.1
+
+### Added
+
+- Avalonia Android Observer with configurable Hub URL and installable APK.
+- Independent Android and macOS release workflows so runner queues do not block other packages.
+- Shared Avalonia application project for desktop and Android.

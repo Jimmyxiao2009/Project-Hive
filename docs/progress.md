@@ -37,6 +37,7 @@
 ## 验证记录（2026-12-25）
 
 - GitHub Actions（提交 `13bcbf3`）：完整编译、测试、漏洞扫描、真实 Hub→Node smoke、Docker 与 Windows/Linux/macOS Node 发布全部通过。后续构建只在 GitHub 执行，不在开发手机本地编译。
+- GitHub Actions（提交 `7695910`）：Android Observer Release 编译通过；`v0.1.1` 已发布签名 APK、全部桌面/Node 包和校验和。
 
 - `dotnet test tests/Hive.Tests/Hive.Tests.csproj -c Release`：32/32 通过。
 - `python3 scripts/smoke.py`：真实 Hub 认证、原生 Node 注册、租约领取、shell 输出和幂等结果持久化通过。
