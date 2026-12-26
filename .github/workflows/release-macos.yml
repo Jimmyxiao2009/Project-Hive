@@ -1,0 +1,50 @@
+name: release-macos
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: node-macos-arm64, os: macos-latest, rid: osx-arm64, project: Hive.Node }
+          - { name: desktop-macos-x64, os: macos-15-intel, rid: osx-x64, project: Hive.Desktop }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet publish src/${{ matrix.project }}/${{ matrix.project }}.csproj -c Release -r ${{ matrix.rid }} --self-contained true -o dist
+      - name: Package artifact
+        shell: bash
+        run: tar -czf hive-${{ matrix.name }}.tar.gz -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hive-${{ matrix.name }}
+          path: hive-${{ matrix.name }}.tar.gz
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+          pattern: hive-*
+      - name: Generate checksums
+        run: sha256sum artifacts/*.tar.gz > SHA256SUMS-macos
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: false
+          files: |
+            artifacts/*.tar.gz
+            SHA256SUMS-macos

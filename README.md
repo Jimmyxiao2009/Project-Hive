@@ -4,7 +4,7 @@
 
 GitHub 仓库：https://github.com/Jimmyxiao2009/Project-Hive
 
-发布由 Release Please 管理：main 更新后自动创建 `vX.Y.Z` Tag，随后构建 Hub、三平台 Node、三平台 Avalonia 桌面端和 GHCR 镜像，并附带 `SHA256SUMS` 发布到 GitHub Releases。
+发布由 Release Please 管理：main 更新后自动创建 `vX.Y.Z` Tag，随后构建 Hub、Node、Avalonia 桌面端和 GHCR 镜像，并附带校验和发布到 GitHub Releases。Linux/Windows 包独立发布，macOS 包通过独立工作流追加，避免 macOS Runner 排队阻塞其他平台。
 
 **用户是老板，秘书 Queen 负责协调，Worker 是具有独立身份的员工。**
 

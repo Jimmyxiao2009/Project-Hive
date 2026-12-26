@@ -17,10 +17,8 @@ jobs:
           - { name: hub-linux-x64, os: ubuntu-latest, rid: linux-x64, project: Hive.Server }
           - { name: node-linux-x64, os: ubuntu-latest, rid: linux-x64, project: Hive.Node }
           - { name: node-win-x64, os: windows-latest, rid: win-x64, project: Hive.Node }
-          - { name: node-macos-arm64, os: macos-latest, rid: osx-arm64, project: Hive.Node }
           - { name: desktop-linux-x64, os: ubuntu-latest, rid: linux-x64, project: Hive.Desktop }
           - { name: desktop-win-x64, os: windows-latest, rid: win-x64, project: Hive.Desktop }
-          - { name: desktop-macos-x64, os: macos-15-intel, rid: osx-x64, project: Hive.Desktop }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v5
